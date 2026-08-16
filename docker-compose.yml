@@ -1,0 +1,45 @@
+services:
+  db:
+    restart: unless-stopped
+    image: postgres:17
+    environment:
+      POSTGRES_DB: lider_projects
+      POSTGRES_USER: lider
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lider -d lider_projects"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    restart: unless-stopped
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://lider:${DB_PASSWORD}@db:5432/lider_projects
+      JWT_SECRET: ${JWT_SECRET}
+      OWNER_EMAIL: ${OWNER_EMAIL}
+      STORAGE_PATH: /app/storage
+      MAX_FILE_SIZE_MB: ${MAX_FILE_SIZE_MB:-50}
+      ALLOWED_FILE_EXTENSIONS: ${ALLOWED_FILE_EXTENSIONS}
+      CORS_ORIGINS: ${CORS_ORIGINS}
+    volumes:
+      - ./storage:/app/storage
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    restart: unless-stopped
+    build: ./frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+
+volumes:
+  postgres_data:

@@ -1,0 +1,34 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Лидер: Проекты — Настройки проектов</title>
+<style>
+:root{--g900:#123d2d;--g700:#216a4b;--line:#dce8e1;--text:#24332c;--muted:#718078}
+*{box-sizing:border-box}body{margin:0;background:#f5f8f6;color:var(--text);font:14px Segoe UI,Arial}.app{display:flex;min-height:100vh}.side{width:246px;background:linear-gradient(180deg,#174f39,#123d2d);color:#dfeee7;padding:22px 14px;position:fixed;inset:0 auto 0 0}.logo{font-size:23px;font-weight:800;padding:8px 12px 28px}.logo span{display:block;font-size:12px;opacity:.65;margin-top:4px}.nav a{display:block;color:#d7e8e0;text-decoration:none;padding:12px 14px;border-radius:9px;margin:2px 0}.nav a:hover,.nav a.active{background:#ffffff1c;color:#fff}.role{position:absolute;left:14px;right:14px;bottom:18px;border-top:1px solid #ffffff1f;padding:16px 10px}.role small{opacity:.6}.role b{display:block;margin-top:4px}.main{margin-left:246px;width:calc(100% - 246px);padding:30px 34px}.top{display:flex;justify-content:space-between;gap:20px;margin-bottom:24px}.top h1{margin:0;font-size:28px}.sub{color:var(--muted);margin-top:6px}.btn{border:1px solid var(--line);background:#fff;color:var(--text);padding:8px 11px;border-radius:8px;cursor:pointer}.btn.primary{background:var(--g700);color:#fff;border-color:var(--g700)}.btn.danger{color:#a23d3d}.card{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 30px #123d2d0d;padding:22px;margin-bottom:16px}.item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #edf2ef}.item:last-child{border-bottom:0}.item input{flex:1;border:1px solid var(--line);border-radius:8px;padding:9px}.add{display:flex;gap:8px;margin-top:12px}.add input{flex:1}.toast{position:fixed;right:22px;bottom:22px;background:#173f2e;color:#fff;padding:12px 15px;border-radius:9px;display:none;z-index:99}.toast.show{display:block}
+
+.nav a[href="admin.html"],
+.nav a[href="management.html"],
+.nav a[href="settings.html"],
+.nav a[href="notifications.html"]{display:block!important}
+.logout-wrap{margin-top:12px}
+.logout-wrap a{display:block;color:#d7e8e0;text-decoration:none;padding:10px 12px;border-radius:9px}
+.logout-wrap a:hover{background:#ffffff1c;color:#fff}
+</style></head><body><div class="app"><aside class="side"><div class="logo">Лидер: Проекты<span>Проектная деятельность гимназии</span></div><div class="nav">
+<a href="admin.html">▣ &nbsp; Проверка проектов</a>
+<a href="management.html">👥 &nbsp; Управление</a>
+<a href="settings.html">⚙ &nbsp; Настройки проектов</a>
+<a href="notifications.html">🔔 &nbsp; Уведомления</a>
+</div><div class="role"><small>Текущая роль</small><b id="roleName">Администратор</b><div class="logout-wrap"><a href="#" onclick="logout();return false">⇥ &nbsp; Выйти</a></div></div></aside>
+<main class="main"><div class="top"><div><h1>Настройки проектов</h1><div class="sub">Направления, филиалы, классы и учебные годы</div></div></div>
+<div class="card"><h2>Направления</h2><div id="directions"></div><div class="add"><input id="directionNew" placeholder="Новое направление"><button class="btn primary" onclick="add('directions','directionNew')">Добавить</button></div></div>
+<div class="card"><h2>Филиалы</h2><div id="branches"></div><div class="add"><input id="branchNew" placeholder="Новый филиал, например КС"><button class="btn primary" onclick="add('branches','branchNew')">Добавить</button></div></div>
+<div class="card"><h2>Классы</h2><div id="classes"></div><div class="add"><input id="classNew" placeholder="Новый класс, например 9В"><button class="btn primary" onclick="add('classes','classNew')">Добавить</button></div></div>
+<div class="card"><h2>Учебные годы</h2><div id="years"></div><div class="add"><input id="yearNew" placeholder="Например 2027–2028"><button class="btn primary" onclick="add('academic-years','yearNew')">Добавить</button></div></div>
+</main></div><script src="app.js"></script><script>
+const cfg={directions:{label:"направление",api:"directions"},branches:{label:"филиал",api:"branches"},classes:{label:"класс",api:"classes"},years:{label:"учебный год",api:"academic-years"}};
+let dict;
+async function init(){let u=await protect("admin");if(!u)return;await load()}
+async function load(){dict=await api("/dictionaries");renderList("directions",dict.directions);renderList("branches",dict.branches);renderList("classes",dict.classes);renderList("years",dict.academic_years)}
+function renderList(type,arr){const el=document.getElementById(type);el.innerHTML=arr.length?arr.map(x=>`<div class="item"><input id="${type}-${x.id}" value="${esc(x.name??x.code)}"><button class="btn" onclick="saveItem('${type}',${x.id})">Сохранить</button><button class="btn danger" onclick="removeItem('${type}',${x.id})">Удалить</button></div>`).join(""):"<div style='color:#718078'>Нет записей</div>"}
+async function add(type,inputId){try{const v=document.getElementById(inputId).value.trim();if(!v)return;await api("/dictionaries/"+cfg[type].api,{method:"POST",body:JSON.stringify({name:v})});document.getElementById(inputId).value="";await load();toast(cfg[type].label+" добавлен")}catch(e){toast(e.message)}}
+async function saveItem(type,id){try{const v=document.getElementById(`${type}-${id}`).value.trim();await api(`/dictionaries/${cfg[type].api}/${id}`,{method:"PATCH",body:JSON.stringify({name:v})});await load();toast("Изменения сохранены")}catch(e){toast(e.message)}}
+async function removeItem(type,id){if(!confirm("Удалить запись?"))return;try{await api(`/dictionaries/${cfg[type].api}/${id}`,{method:"DELETE"});await load();toast("Запись удалена")}catch(e){toast(e.message)}}
+init()
+</script></body></html>
