@@ -11,6 +11,8 @@ from app.db import get_db
 from app.models import Project, ProjectFile, ProjectHistory, ProjectComment, Student, User, Notification, Student
 from app.schemas import ProjectCreate, ProjectUpdate, CommentCreate
 from app.security import current_user, admin_required
+from app.notification_manager import send_notification
+import asyncio
 
 router = APIRouter()
 

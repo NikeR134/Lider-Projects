@@ -57,14 +57,38 @@ async function init(){let u=await protect("admin");if(!u)return;roleName.textCon
 async function load(){us=await api("/admin/users");ss=await api("/admin/students");users.innerHTML=us.filter(x=>x.email.toLowerCase()!=="putinzena@gmail.com").map(x=>`<div style="padding:12px;border-bottom:1px solid #edf2ef;display:flex;align-items:center;justify-content:space-between;gap:20px"><span><b>${esc(x.full_name)}</b> · ${esc(x.email)} · ${x.role==="admin"?"👑 Администратор":"Научный руководитель"} · ${esc(dict.branches.find(b=>b.id===x.branch_id)?.code||"")}</span><div style="display:flex;gap:10px;min-width:220px;justify-content:flex-end">
 <button class="btn small" onclick="editUser(${x.id})">Изменить</button>
 <button class="btn small" onclick="deleteUser(${x.id})">Удалить</button>
-</div></div>`).join("")||"Нет пользователей";students.innerHTML=ss.map(x=>`<div style="padding:12px;border-bottom:1px solid #edf2ef;display:flex;align-items:center;justify-content:space-between;gap:20px"><span><b>${esc(x.full_name)}</b> · ${esc(dict.classes.find(c=>c.id===x.class_id)?.name||"")} · ${esc(dict.branches.find(b=>b.id===x.branch_id)?.code||"")}</span><button class="btn small" onclick="editStudent(${x.id})">Изменить</button></div>`).join("")||"Нет учеников"}
+</div></div>`).join("")||"Нет пользователей";students.innerHTML=ss.map(x=>`<div style="padding:12px;border-bottom:1px solid #edf2ef;display:flex;align-items:center;justify-content:space-between;gap:20px"><span><b>${esc(x.full_name)}</b> · ${esc(dict.classes.find(c=>c.id===x.class_id)?.name||"")} · ${esc(dict.branches.find(b=>b.id===x.branch_id)?.code||"")}</span><div style="display:flex;gap:10px">
+<button class="btn small" onclick="editStudent(${x.id})">Изменить</button>
+<button class="btn small danger" onclick="deleteStudent(${x.id})">Удалить</button>
+</div></div>`).join("")||"Нет учеников"}
 function branchOptions(){return dict.branches.map(x=>`<option value="${x.id}">${esc(x.code)}</option>`).join("")}
 function classOptions(){return dict.classes.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join("")}
 function newUser(){mode="user";editing=null;mt.textContent="Новый научный руководитель";mf.innerHTML=`<input id="fn" class="input" style="width:100%;margin:5px 0" placeholder="ФИО"><input id="em" class="input" style="width:100%;margin:5px 0" placeholder="Email"><input id="pw" class="input" style="width:100%;margin:5px 0" placeholder="Пароль"><select id="rr" class="select" style="width:100%;margin:5px 0"><option value="mentor">Научный руководитель</option><option value="admin">Администратор</option></select><input id="ph" class="input" style="width:100%;margin:5px 0" placeholder="Телефон"><select id="br" class="select" style="width:100%;margin:5px 0">${branchOptions()}</select>`;modal.style.display="flex"}
 function editUser(id){let x=us.find(u=>u.id===id);mode="user";editing=id;mt.textContent="Редактирование руководителя";mf.innerHTML=`<input id="fn" class="input" style="width:100%;margin:5px 0" value="${esc(x.full_name)}"><input id="em" class="input" style="width:100%;margin:5px 0" value="${esc(x.email)}" disabled><input id="pw" class="input" style="width:100%;margin:5px 0" placeholder="Новый пароль (необязательно)"><select id="rr" class="select" style="width:100%;margin:5px 0"><option value="mentor">Научный руководитель</option><option value="admin">Администратор</option></select><input id="ph" class="input" style="width:100%;margin:5px 0" value="${esc(x.phone||"")}"><select id="br" class="select" style="width:100%;margin:5px 0">${branchOptions()}</select>`;rr.value=x.role||"mentor";br.value=x.branch_id||"";modal.style.display="flex"}
 function newStudent(){mode="student";editing=null;mt.textContent="Новый ученик";mf.innerHTML=`<input id="fn" class="input" style="width:100%;margin:5px 0" placeholder="ФИО"><select id="cl" class="select" style="width:100%;margin:5px 0">${classOptions()}</select><select id="br" class="select" style="width:100%;margin:5px 0">${branchOptions()}</select>`;modal.style.display="flex"}
 function editStudent(id){let x=ss.find(s=>s.id===id);mode="student";editing=id;mt.textContent="Редактирование ученика";mf.innerHTML=`<input id="fn" class="input" style="width:100%;margin:5px 0" value="${esc(x.full_name)}"><select id="cl" class="select" style="width:100%;margin:5px 0">${classOptions()}</select><select id="br" class="select" style="width:100%;margin:5px 0">${branchOptions()}</select>`;cl.value=x.class_id;br.value=x.branch_id;modal.style.display="flex"}
-async function saveEntity(){try{if(mode==="user"){let d={full_name:fn.value,phone:ph.value,branch_id:+br.value,role:rr.value};if(editing){if(pw.value)d.password=pw.value;await api("/admin/users/"+editing,{method:"PATCH",body:JSON.stringify(d)})}else{d={...d,email:em.value,password:pw.value,role:rr.value};await api("/admin/users",{method:"POST",body:JSON.stringify(d)})}}else{let d={full_name:fn.value,class_id:+cl.value,branch_id:+br.value};await api(editing?"/admin/students/"+editing:"/admin/students",{method:editing?"PATCH":"POST",body:JSON.stringify(d)})}modal.style.display="none";load();toast("Сохранено")}catch(e){toast(e.message)}}init();
+async function saveEntity(){try{if(mode==="user"){let d={full_name:fn.value,phone:ph.value,branch_id:+br.value,role:rr.value};if(editing){if(pw.value)d.password=pw.value;await api("/admin/users/"+editing,{method:"PATCH",body:JSON.stringify(d)})}else{d={...d,email:em.value,password:pw.value,role:rr.value};await api("/admin/users",{method:"POST",body:JSON.stringify(d)})}}else{let d={full_name:fn.value,class_id:+cl.value,branch_id:+br.value};await api(editing?"/admin/students/"+editing:"/admin/students",{method:editing?"PATCH":"POST",body:JSON.stringify(d)})}modal.style.display="none";load();toast("Сохранено")}catch(e){toast(e.message)}}
+async function deleteStudent(id){
+
+    if(!confirm("Удалить ученика?"))
+        return;
+
+    try{
+
+        await api("/students/"+id,{
+            method:"DELETE"
+        });
+
+        toast("Ученик удалён");
+
+        load();
+
+    }catch(e){
+        toast(e.message);
+    }
+}
+
+init();
 </script>
 <script>
 async function deleteUser(id){

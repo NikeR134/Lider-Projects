@@ -1,7 +1,7 @@
 
 from io import BytesIO
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks
 from fastapi.responses import StreamingResponse
 from openpyxl import Workbook
 from sqlalchemy import select, or_
@@ -13,9 +13,10 @@ from app.models import (
     Project, ProjectHistory, User, Student, Branch, Direction,
     SchoolClass, AcademicYear
 )
-from app.schemas import UserCreate, UserUpdate, StudentCreate, StudentUpdate
+from app.schemas import UserCreate, UserUpdate, StudentCreate, StudentUpdate, ProjectResult
 from app.security import admin_required, hash_password
 from app.core.config import settings
+from app.notification_manager import send_notification
 
 router = APIRouter()
 
@@ -55,8 +56,42 @@ def complete_stage(project_id: int, stage: int, db: Session = Depends(get_db),
     return project
 
 
+
+@router.post("/projects/{project_id}/result")
+def set_project_result(
+    project_id: int,
+    data: ProjectResult,
+    db: Session = Depends(get_db),
+    user: User = Depends(admin_required)
+):
+    project = db.get(Project, project_id)
+
+    if not project:
+        raise HTTPException(404, "Проект не найден")
+
+    if data.place not in (1, 2, 3):
+        raise HTTPException(400, "Место может быть только 1, 2 или 3")
+
+    project.result_place = data.place
+    project.completed_stage = 3
+    project.status = "Одобрен"
+
+    db.add(ProjectHistory(
+        project_id=project.id,
+        author_id=user.id,
+        action=f"Администратор присвоил проекту {data.place} место"
+    ))
+
+    db.commit()
+    db.refresh(project)
+
+    return project
+
+
 @router.post("/projects/{project_id}/return")
-def return_for_fix(project_id: int, db: Session = Depends(get_db),
+def return_for_fix(project_id: int,
+                   background_tasks: BackgroundTasks,
+                   db: Session = Depends(get_db),
                    user: User = Depends(admin_required)):
     project = db.get(Project, project_id)
     if not project:
@@ -70,6 +105,15 @@ def return_for_fix(project_id: int, db: Session = Depends(get_db),
         title=f'Проект "{project.title}" возвращён на исправление',
         text="Администратор отправил проект на доработку"
     ))
+
+    background_tasks.add_task(
+        send_notification,
+        project.mentor_id,
+        {
+            "title": f'Проект "{project.title}" возвращён на исправление',
+            "text": "Администратор отправил проект на доработку"
+        }
+    )
 
     db.commit()
     db.refresh(project)
@@ -188,7 +232,11 @@ def delete_user(
 
 @router.get("/students")
 def list_students(db: Session = Depends(get_db), user: User = Depends(admin_required)):
-    return db.scalars(select(Student).order_by(Student.full_name)).all()
+    return db.scalars(
+        select(Student)
+        .where(Student.active == True)
+        .order_by(Student.full_name)
+    ).all()
 
 
 @router.post("/students")

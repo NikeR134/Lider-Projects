@@ -96,6 +96,10 @@ class ProjectUpdate(ProjectCreate):
     pass
 
 
+class ProjectResult(BaseModel):
+    place: int
+
+
 class CommentCreate(BaseModel):
     text: str
 
