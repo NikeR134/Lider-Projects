@@ -6,4 +6,36 @@
 .logout-wrap{margin-top:12px}
 .logout-wrap a{display:block;color:#d7e8e0;text-decoration:none;padding:10px 12px;border-radius:9px}
 .logout-wrap a:hover{background:#ffffff1c;color:#fff}
+
+.logout-btn {
+    background: transparent !important;
+    border: none !important;
+    color: white !important;
+    cursor: pointer !important;
+    padding: 0 !important;
+    font-size: 14px !important;
+    text-decoration: none !important;
+    font-family: inherit !important;
+}
+.logout-btn:hover {
+    text-decoration: underline !important;
+}
+
+
+.logout-btn{
+    display:block;
+    background:none;
+    border:none;
+    color:#d7e8e0;
+    text-decoration:none;
+    padding:10px 12px;
+    border-radius:9px;
+    cursor:pointer;
+    font-size:14px;
+    font-family:inherit;
+}
+.logout-btn:hover{
+    background:#ffffff;
+    color:#1f5f46;
+}
 </style></head><body><div class="app"><aside class="side"><div class="logo">Лидер: Проекты<span>Проектная деятельность гимназии</span></div><div class="nav" id="nav"><span id="mentorNav"><a href="lichnyy_kabinet.html">⌂ &nbsp; Личный кабинет</a><a href="projects.html">▣ &nbsp; Мои проекты</a><a href="statistika.html">▥ &nbsp; Статистика</a><a href="tasks.html">✓ &nbsp; Задачи</a></span><span id="adminNav" style="display:none"><a href="admin.html">▣ &nbsp; Проверка проектов</a><a href="management.html">👥 &nbsp; Управление</a><a href="settings.html">⚙ &nbsp; Настройки проектов</a></span><a class="active" href="notifications.html">🔔 &nbsp; Уведомления</a></div><div class="role"><small>Текущая роль</small><b id="roleName">Администратор</b><div class="logout-wrap"><a href="#" onclick="logout();return false">⇥ &nbsp; Выйти</a></div></div></aside><main class="main"><div class="top"><div><h1>Уведомления</h1><div style="color:#718078">Комментарии, изменения этапов и возвраты на исправление</div></div><button class="btn" onclick="readAll()">Отметить всё прочитанным</button></div><div class="card" id="list"></div></main></div><script src="app.js"></script><script>async function init(){let u=await protect();if(!u)return;roleName.textContent=u.role==="admin"?"Администратор":"Научный руководитель";mentorNav.style.display=u.role==="admin"?"none":"";adminNav.style.display=u.role==="admin"?"":"none";load()}async function load(){let a=await api("/notifications");list.innerHTML=a.map(n=>`<div style="padding:16px;border-bottom:1px solid #edf2ef;background:${n.read?'#fff':'#f4fbf6'}"><b>${esc(n.title)}</b><div style="margin:5px 0">${esc(n.text)}</div><small style="color:#718078">${new Date(n.created_at).toLocaleString('ru-RU')}</small>${n.read?'':`<button class="btn" style="float:right" onclick="read(${n.id})">Прочитано</button>`}</div>`).join('')||'<div style="padding:40px;text-align:center;color:#718078">Уведомлений нет</div>'}async function read(id){await api('/notifications/'+id+'/read',{method:'POST'});load()}async function readAll(){await api('/notifications/read-all',{method:'POST'});load()}init()</script></body></html>

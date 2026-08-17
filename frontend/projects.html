@@ -1,6 +1,51 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Лидер: Проекты — Мои проекты</title>
 <style>
 :root{--g900:#123d2d;--g700:#216a4b;--line:#dce8e1;--text:#24332c;--muted:#718078}*{box-sizing:border-box}body{margin:0;background:#f5f8f6;color:var(--text);font:14px Segoe UI,Arial}.app{display:flex;min-height:100vh}.side{width:246px;background:linear-gradient(180deg,#174f39,#123d2d);color:#dfeee7;padding:22px 14px;position:fixed;inset:0 auto 0 0}.logo{font-size:23px;font-weight:800;padding:8px 12px 28px}.logo span{display:block;font-size:12px;opacity:.65;margin-top:4px}.nav a{display:block;color:#d7e8e0;text-decoration:none;padding:12px 14px;border-radius:9px;margin:2px 0}.nav a:hover,.nav a.active{background:#ffffff1c;color:#fff}.role{position:absolute;left:14px;right:14px;bottom:18px;border-top:1px solid #ffffff1f;padding:16px 10px}.role small{opacity:.6}.role b{display:block;margin-top:4px}.main{margin-left:246px;width:calc(100% - 246px);padding:30px 34px}.top{display:flex;justify-content:space-between;gap:20px;margin-bottom:18px}.top h1{margin:0;font-size:28px}.sub{color:var(--muted);margin-top:6px}.btn{border:1px solid var(--line);background:#fff;color:var(--text);padding:9px 13px;border-radius:8px;cursor:pointer}.btn.primary{background:var(--g700);color:#fff;border-color:var(--g700)}.btn.danger{color:#a23d3d}.card{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 30px #123d2d0d;padding:18px;margin-bottom:14px}.input,.select,.textarea{border:1px solid var(--line);background:#fff;border-radius:8px;padding:10px 11px}.student-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #edf2ef}.student-row:last-child{border-bottom:0}.modal{display:none;position:fixed;inset:0;background:#0c211877;align-items:center;justify-content:center;padding:20px;z-index:20}.modal-box{background:#fff;border-radius:14px;max-width:850px;width:100%;padding:22px;max-height:92vh;overflow:auto}.toast{position:fixed;right:22px;bottom:22px;background:#173f2e;color:#fff;padding:12px 15px;border-radius:9px;display:none;z-index:99}.toast.show{display:block}
+
+.logout-btn {
+    background: transparent !important;
+    border: none !important;
+    color: white !important;
+    cursor: pointer !important;
+    padding: 0 !important;
+    font-size: 14px !important;
+    text-decoration: none !important;
+    font-family: inherit !important;
+}
+.logout-btn:hover {
+    text-decoration: underline !important;
+}
+
+
+.logout-btn{
+    display:block;
+    background:none;
+    border:none;
+    color:#d7e8e0;
+    text-decoration:none;
+    padding:10px 12px;
+    border-radius:9px;
+    cursor:pointer;
+    font-size:14px;
+    font-family:inherit;
+}
+.logout-btn:hover{
+    background:#ffffff;
+    color:#1f5f46;
+}
+
+.logout-wrap a{
+    display:block;
+    color:#d7e8e0;
+    text-decoration:none;
+    padding:10px 12px;
+    border-radius:9px;
+    cursor:pointer;
+}
+.logout-wrap a:hover{
+    background:#ffffff;
+    color:#1f5f46;
+}
 </style></head><body><div class="app"><aside class="side"><div class="logo">Лидер: Проекты<span>Проектная деятельность гимназии</span></div><div class="nav"><a href="lichnyy_kabinet.html">⌂ &nbsp; Личный кабинет</a><a class="active" href="projects.html">▣ &nbsp; Мои проекты</a><a href="statistika.html">▥ &nbsp; Статистика</a><a href="tasks.html">✓ &nbsp; Задачи</a><a href="notifications.html">🔔 &nbsp; Уведомления</a></div><div class="role"><small>Текущая роль</small><b id="roleName">Загрузка...</b><div class="logout-wrap"><a href="#" onclick="logout();return false">⇥ &nbsp; Выйти</a></div></div></aside>
 <main class="main">
 <div class="top"><div><h1>Мои проекты</h1><div class="sub">Ваши подопечные, проекты и файлы в одном месте</div></div><div style="display:flex;gap:8px"><button class="btn" onclick="openStudentForm()">＋ Добавить ученика</button><button class="btn primary" onclick="openProjectForm()">＋ Добавить проект</button></div></div>

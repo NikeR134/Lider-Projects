@@ -1,9 +1,10 @@
+
 from io import BytesIO
 
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
 from openpyxl import Workbook
-from sqlalchemy import select
+from sqlalchemy import select, or_
 from sqlalchemy.orm import Session
 
 from app.db import get_db
@@ -69,7 +70,11 @@ def return_for_fix(project_id: int, db: Session = Depends(get_db),
 
 @router.get("/users")
 def list_users(db: Session = Depends(get_db), user: User = Depends(admin_required)):
-    return db.scalars(select(User).order_by(User.full_name)).all()
+    return db.scalars(
+    select(User)
+    .where(or_(User.active == True, User.active.is_(None)))
+    .order_by(User.full_name)
+).all()
 
 
 @router.post("/users")
@@ -111,6 +116,68 @@ def update_user(user_id: int, data: UserUpdate, db: Session = Depends(get_db),
     return obj
 
 
+
+
+
+
+@router.delete("/users/{user_id}")
+def delete_user(
+    user_id: int,
+    db: Session = Depends(get_db),
+    user: User = Depends(admin_required)
+):
+    obj = db.get(User, user_id)
+
+    if not obj:
+        raise HTTPException(
+            status_code=404,
+            detail="Пользователь не найден"
+        )
+
+    if obj.id == user.id:
+        raise HTTPException(
+            status_code=400,
+            detail="Нельзя удалить самого себя"
+        )
+
+    obj.active = False
+
+    db.commit()
+
+    return {"status": "deleted"}
+
+
+
+def delete_user(
+    user_id: int,
+    db: Session = Depends(get_db),
+    user: User = Depends(admin_required)
+):
+    obj = db.get(User, user_id)
+
+    if not obj:
+        raise HTTPException(
+            status_code=404,
+            detail="Пользователь не найден"
+        )
+
+    if obj.id == user.id:
+        raise HTTPException(
+            status_code=400,
+            detail="Нельзя удалить самого себя"
+        )
+
+    obj.active = False
+
+    db.commit()
+
+    return {
+        "status": "deleted"
+    }
+
+
+
+
 @router.get("/students")
 def list_students(db: Session = Depends(get_db), user: User = Depends(admin_required)):
     return db.scalars(select(Student).order_by(Student.full_name)).all()
@@ -148,7 +215,11 @@ def update_student(student_id: int, data: StudentUpdate, db: Session = Depends(g
 
 @router.get("/statistics")
 def statistics(db: Session = Depends(get_db), user: User = Depends(admin_required)):
-    projects = db.scalars(select(Project)).all()
+    projects = db.scalars(
+        select(Project)
+        .join(Student)
+        .where(Student.active == True)
+    ).all()
     students = db.scalars(select(Student)).all()
     branches = db.scalars(select(Branch)).all()
     directions = db.scalars(select(Direction)).all()

@@ -35,7 +35,12 @@ def validate_project_refs(data, db: Session):
 
 @router.get("")
 def list_projects(db: Session = Depends(get_db), user: User = Depends(current_user)):
-    q = select(Project).order_by(Project.created_at.desc())
+    q = (
+        select(Project)
+        .join(Student)
+        .where(Student.active == True)
+        .order_by(Project.created_at.desc())
+    )
     if user.role != "admin":
         q = q.where(Project.mentor_id == user.id)
     return db.scalars(q).all()
