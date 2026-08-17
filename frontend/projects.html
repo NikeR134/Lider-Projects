@@ -46,12 +46,13 @@
     background:#ffffff;
     color:#1f5f46;
 }
-</style></head><body><div class="app"><aside class="side"><div class="logo">Лидер: Проекты<span>Проектная деятельность гимназии</span></div><div class="nav"><a href="lichnyy_kabinet.html">⌂ &nbsp; Личный кабинет</a><a class="active" href="projects.html">▣ &nbsp; Мои проекты</a><a href="statistika.html">▥ &nbsp; Статистика</a><a href="tasks.html">✓ &nbsp; Задачи</a><a href="notifications.html">🔔 &nbsp; Уведомления</a></div><div class="role"><small>Текущая роль</small><b id="roleName">Загрузка...</b><div class="logout-wrap"><a href="#" onclick="logout();return false">⇥ &nbsp; Выйти</a></div></div></aside>
+</style><link rel="stylesheet" href="app.css">
+</head><body><div class="app"><aside class="side"><div class="logo">Лидер: Проекты<span>Проектная деятельность гимназии</span></div><div class="nav"><a href="lichnyy_kabinet.html">⌂ &nbsp; Личный кабинет</a><a class="active" href="projects.html">▣ &nbsp; Мои проекты</a><a href="statistika.html">▥ &nbsp; Статистика</a><a href="tasks.html">✓ &nbsp; Задачи</a><a href="notifications.html">🔔 &nbsp; Уведомления <span id="notifyBadge"></span> <span id="notifyBadge" class="notify-badge"></span></a></div><div class="role"><small>Текущая роль</small><b id="roleName">Загрузка...</b><div class="logout-wrap"><a href="#" onclick="logout();return false">⇥ &nbsp; Выйти</a></div></div></aside>
 <main class="main">
 <div class="top"><div><h1>Мои проекты</h1><div class="sub">Ваши подопечные, проекты и файлы в одном месте</div></div><div style="display:flex;gap:8px"><button class="btn" onclick="openStudentForm()">＋ Добавить ученика</button><button class="btn primary" onclick="openProjectForm()">＋ Добавить проект</button></div></div>
 <div class="card"><h2 style="margin-top:0">Мои подопечные</h2><div id="studentsList">Загрузка...</div></div>
 <div class="card"><input id="q" class="input" style="width:100%" placeholder="Поиск по названию или ученику" oninput="renderProjects()"></div>
-<div class="card" style="overflow:auto"><table style="width:100%;border-collapse:collapse;min-width:900px"><thead><tr><th>Ученик</th><th>Класс</th><th>Филиал</th><th>Проект</th><th>Этап</th><th>Статус</th><th></th></tr></thead><tbody id="rows"></tbody></table><div id="empty" style="padding:40px;text-align:center;color:#718078;display:none">Проектов нет</div></div>
+<div class="card" style="overflow:auto"><table class="projects-table"><thead><tr><th>Ученик</th><th>Класс</th><th>Филиал</th><th>Проект</th><th>Этап</th><th>Статус</th><th></th></tr></thead><tbody id="rows"></tbody></table><div id="empty" style="padding:40px;text-align:center;color:#718078;display:none">Проектов нет</div></div>
 </main></div>
 
 <div id="studentModal" class="modal"><div class="modal-box" style="max-width:520px"><div style="display:flex;justify-content:space-between"><h2 id="studentTitle">Новый подопечный</h2><button class="btn" onclick="closeStudentForm()">×</button></div>

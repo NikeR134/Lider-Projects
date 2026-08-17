@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import select
+from sqlalchemy import select, func
 from sqlalchemy.orm import Session
 from app.db import get_db
 from app.models import Notification, User
@@ -22,3 +22,20 @@ def read_all(db:Session=Depends(get_db), user:User=Depends(current_user)):
     items=db.scalars(select(Notification).where(Notification.user_id==user.id, Notification.read==False)).all()
     for n in items:n.read=True
     db.commit();return {"ok":True,"count":len(items)}
+
+
+@router.get("/unread-count")
+def unread_count(
+    db: Session = Depends(get_db),
+    user: User = Depends(current_user)
+):
+    count = db.scalar(
+        select(func.count())
+        .select_from(Notification)
+        .where(
+            Notification.user_id == user.id,
+            Notification.read == False
+        )
+    )
+
+    return {"count": count}

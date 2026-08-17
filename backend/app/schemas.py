@@ -1,3 +1,4 @@
+from datetime import date
 from pydantic import BaseModel, ConfigDict, EmailStr
 
 
@@ -51,6 +52,31 @@ class StudentUpdate(BaseModel):
     class_id: int | None = None
     branch_id: int | None = None
     active: bool | None = None
+
+
+
+class StudentPersonalDataCreate(BaseModel):
+    birth_date: date | None = None
+
+    snils: str | None = None
+
+    document_type: str | None = None
+    document_series: str | None = None
+    document_number: str | None = None
+    document_issued_by: str | None = None
+    document_issue_date: date | None = None
+
+    parent_full_name: str | None = None
+    parent_relation: str | None = None
+    parent_phone: str | None = None
+    parent_email: str | None = None
+
+
+class StudentPersonalDataOut(StudentPersonalDataCreate):
+    id: int
+    student_id: int
+
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ProjectCreate(BaseModel):

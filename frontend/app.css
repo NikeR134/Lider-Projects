@@ -1,0 +1,144 @@
+
+.projects-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    min-width: 900px;
+}
+
+.projects-table th,
+.projects-table td {
+    padding: 12px 14px;
+    text-align: left;
+    vertical-align: middle;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.projects-table th:nth-child(1),
+.projects-table td:nth-child(1) {
+    width: 150px;
+}
+
+.projects-table th:nth-child(2),
+.projects-table td:nth-child(2) {
+    width: 80px;
+}
+
+.projects-table th:nth-child(3),
+.projects-table td:nth-child(3) {
+    width: 110px;
+}
+
+.projects-table th:nth-child(4),
+.projects-table td:nth-child(4) {
+    width: 240px;
+}
+
+.projects-table th:nth-child(5),
+.projects-table td:nth-child(5) {
+    width: 180px;
+}
+
+.projects-table th:nth-child(6),
+.projects-table td:nth-child(6) {
+    width: 150px;
+}
+
+.projects-table th:last-child,
+.projects-table td:last-child {
+    width: 110px;
+}
+
+
+.projects-table th,
+.projects-table td {
+    padding: 14px 18px;
+}
+
+.projects-table th:nth-child(1),
+.projects-table td:nth-child(1) {
+    width: 170px;
+}
+
+.projects-table th:nth-child(2),
+.projects-table td:nth-child(2) {
+    width: 90px;
+}
+
+.projects-table th:nth-child(3),
+.projects-table td:nth-child(3) {
+    width: 130px;
+}
+
+.projects-table th:nth-child(4),
+.projects-table td:nth-child(4) {
+    width: 260px;
+}
+
+.projects-table th:nth-child(5),
+.projects-table td:nth-child(5) {
+    width: 220px;
+}
+
+.projects-table th:nth-child(6),
+.projects-table td:nth-child(6) {
+    width: 170px;
+}
+
+.projects-table th:last-child,
+.projects-table td:last-child {
+    width: 120px;
+}
+
+
+.projects-table {
+    border-collapse: separate !important;
+    border-spacing: 0 8px !important;
+}
+
+.projects-table th,
+.projects-table td {
+    padding: 14px 20px !important;
+}
+
+.projects-table tbody tr {
+    background: white;
+}
+
+.projects-table th {
+    padding-bottom: 18px !important;
+}
+
+
+.notify-badge {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-width:18px;
+    height:18px;
+    padding:0 5px;
+    margin-left:5px;
+    border-radius:20px;
+    background:#2e8b57;
+    color:white;
+    font-size:12px;
+    font-weight:bold;
+}
+
+
+#notifyBadge {
+    display:none;
+    background:#2e8b57;
+    color:white;
+    border-radius:50%;
+    min-width:18px;
+    height:18px;
+    padding:0 5px;
+    font-size:12px;
+    font-weight:bold;
+    align-items:center;
+    justify-content:center;
+}
+

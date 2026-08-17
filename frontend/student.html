@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Ученик</title>
+<link rel="stylesheet" href="app.css">
+<style>
+
+body{
+    background:#f4f7f5;
+    font-family:Arial,sans-serif;
+    color:#17352b;
+}
+
+main{
+    max-width:1100px;
+    margin:auto;
+    padding:30px;
+}
+
+.header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:25px;
+}
+
+.card{
+    background:white;
+    padding:25px;
+    border-radius:14px;
+    margin-bottom:20px;
+    box-shadow:0 2px 8px rgba(0,0,0,.05);
+}
+
+h1{
+    margin:0;
+}
+
+h2{
+    margin-top:0;
+    color:#174f3a;
+}
+
+.input{
+    width:100%;
+    box-sizing:border-box;
+    padding:12px;
+    border:1px solid #d8dfdc;
+    border-radius:8px;
+    margin:6px 0 16px;
+}
+
+label{
+    font-weight:600;
+}
+
+.btn{
+    background:#1f7355;
+    color:white;
+    border:none;
+    padding:10px 18px;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+.btn:hover{
+    opacity:.9;
+}
+
+.project-item{
+    padding:12px 0;
+    border-bottom:1px solid #edf2ef;
+}
+
+</style>
+</head>
+
+<body>
+
+<main style="padding:30px">
+
+
+<div class="header">
+    <h1 id="name">Ученик</h1>
+    <button class="btn" onclick="history.back()">← Назад</button>
+</div>
+
+
+<div class="card">
+<h2>Основная информация</h2>
+
+<p id="info">Загрузка...</p>
+
+</div>
+
+
+<div class="card">
+
+<h2>📚 Проекты ученика</h2>
+
+<div id="projects">
+Загрузка...
+</div>
+
+</div>
+
+
+<div class="card">
+
+<h2>📄 Персональные данные</h2>
+
+
+<label>Дата рождения</label>
+<input id="birth_date" class="input" type="date">
+
+
+<label>СНИЛС</label>
+<input id="snils" class="input">
+
+
+<label>Тип документа</label>
+<input id="document_type" class="input">
+
+
+<label>Серия документа</label>
+<input id="document_series" class="input">
+
+
+<label>Номер документа</label>
+<input id="document_number" class="input">
+
+
+<label>Кем выдан</label>
+<input id="document_issued_by" class="input">
+
+
+<label>Дата выдачи</label>
+<input id="document_issue_date" class="input" type="date">
+
+
+</div>
+
+
+<div class="card">
+
+<h2>👨‍👩‍👦 Родитель</h2>
+
+
+<label>ФИО</label>
+<input id="parent_full_name" class="input">
+
+
+<label>Кем приходится</label>
+<input id="parent_relation" class="input">
+
+
+<label>Телефон</label>
+<input id="parent_phone" class="input">
+
+
+<label>Email</label>
+<input id="parent_email" class="input">
+
+
+<button class="btn" onclick="save()">💾 Сохранить</button>
+
+</div>
+
+
+</main>
+
+
+<script src="app.js"></script>
+
+
+<div class="card">
+
+<h2>📎 Документы ученика</h2>
+
+<input id="docFile" type="file">
+
+<button class="btn" onclick="uploadDocument()">
+Загрузить
+</button>
+
+<div id="documents" style="margin-top:20px">
+Загрузка...
+</div>
+
+</div>
+
+<script>
+
+const id=new URLSearchParams(location.search).get("id");
+
+let student;
+
+async function init(){
+
+    let me = await protect();
+    if(!me) return;
+
+
+    student = await api("/students/"+id);
+
+    document.getElementById('name').textContent = student.full_name;
+
+
+    let dict = await api("/dictionaries");
+
+
+    let className = dict.classes.find(
+        c => c.id === student.class_id
+    )?.name || "—";
+
+
+    let branchName = dict.branches.find(
+        b => b.id === student.branch_id
+    )?.name || "—";
+
+
+    document.getElementById('info').innerHTML =
+        "Класс: " + className +
+        "<br>Филиал: " + branchName;
+
+
+
+    let allProjects = await api("/projects");
+
+
+    let myProjects = allProjects.filter(
+        p => p.student_id == id
+    );
+
+
+    document.getElementById('projects').innerHTML = myProjects.length
+    ? myProjects.map(p =>
+        `<div class="project-item">
+            <b>${esc(p.title)}</b><br>
+            Статус: ${esc(p.status)}
+        </div>`
+      ).join("")
+    : "Проектов пока нет";
+
+
+
+    let data = await api("/students/"+id+"/personal-data");
+
+
+    if(data){
+
+        for(let k in data){
+
+            let el=document.getElementById(k);
+
+            if(el){
+                el.value=data[k] || "";
+            }
+        }
+    }
+
+
+    loadDocuments();
+
+}
+
+
+
+async function save(){
+
+    let body = {
+
+        birth_date:
+            document.getElementById("birth_date").value || null,
+
+        snils:
+            document.getElementById("snils").value || null,
+
+        document_type:
+            document.getElementById("document_type").value || null,
+
+        document_series:
+            document.getElementById("document_series").value || null,
+
+        document_number:
+            document.getElementById("document_number").value || null,
+
+        document_issued_by:
+            document.getElementById("document_issued_by").value || null,
+
+        document_issue_date:
+            document.getElementById("document_issue_date").value || null,
+
+        parent_full_name:
+            document.getElementById("parent_full_name").value || null,
+
+        parent_relation:
+            document.getElementById("parent_relation").value || null,
+
+        parent_phone:
+            document.getElementById("parent_phone").value || null,
+
+        parent_email:
+            document.getElementById("parent_email").value || null
+    };
+
+
+    await api(
+        "/students/"+id+"/personal-data",
+        {
+            method:"PUT",
+            body:JSON.stringify(body)
+        }
+    );
+
+
+    toast("Данные сохранены");
+}
+
+async function loadDocuments(){
+
+    let docs = await api("/students/"+id+"/documents");
+
+    document.getElementById("documents").innerHTML =
+    docs.length
+    ?
+    docs.map(d => `
+
+    <div class="project-item">
+
+        <div>
+            📄 <b>${esc(d.original_name)}</b>
+            <br>
+            <small>
+            ${Math.round(d.size/1024)} КБ ·
+            ${new Date(d.uploaded_at).toLocaleDateString()}
+            </small>
+        </div>
+
+        <div style="margin-top:10px">
+
+            <button class="btn"
+            onclick="downloadDocument(${d.id})">
+            Скачать
+            </button>
+
+            <button class="btn"
+            onclick="deleteDocument(${d.id})">
+            Удалить
+            </button>
+
+        </div>
+
+    </div>
+
+    `).join("")
+    :
+    "Документов нет";
+
+}
+
+
+async function uploadDocument(){
+
+    let file = docFile.files[0];
+
+    if(!file){
+        toast("Выберите файл");
+        return;
+    }
+
+
+    let fd = new FormData();
+
+    fd.append("file", file);
+
+
+    await api(
+        "/students/"+id+"/documents",
+        {
+            method:"POST",
+            body:fd
+        }
+    );
+
+
+    docFile.value="";
+
+    loadDocuments();
+
+}
+
+
+async function downloadDocument(docId){
+
+    let r = await fetch(
+        API_BASE + "/students/documents/" + docId + "/download",
+        {
+            headers:{
+                Authorization:
+                "Bearer " + localStorage.getItem("lider_token")
+            }
+        }
+    );
+
+    if(!r.ok){
+        toast("Не удалось скачать файл");
+        return;
+    }
+
+    let blob = await r.blob();
+
+    let url = URL.createObjectURL(blob);
+
+    let a=document.createElement("a");
+
+    a.href=url;
+
+    a.download="document";
+
+    a.click();
+
+    URL.revokeObjectURL(url);
+
+}
+
+
+async function deleteDocument(docId){
+
+    if(!confirm("Удалить документ?"))
+        return;
+
+
+    await api(
+        "/students/documents/"+docId,
+        {
+            method:"DELETE"
+        }
+    );
+
+
+    loadDocuments();
+
+}
+
+
+init();
+
+</script>
+
+
+</body>
+</html>

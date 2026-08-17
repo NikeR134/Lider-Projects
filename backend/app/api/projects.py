@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.db import get_db
-from app.models import Project, ProjectFile, ProjectHistory, ProjectComment, Student, User
+from app.models import Project, ProjectFile, ProjectHistory, ProjectComment, Student, User, Notification, Student
 from app.schemas import ProjectCreate, ProjectUpdate, CommentCreate
 from app.security import current_user, admin_required
 
@@ -59,13 +59,38 @@ def create_project(data: ProjectCreate, db: Session = Depends(get_db), user: Use
     return project
 
 
-@router.get("/{project_id}")
-def get_project(project_id: int, db: Session = Depends(get_db), user: User = Depends(current_user)):
+@router.post("/{project_id}/comments")
+def add_comment(project_id: int, data: CommentCreate, db: Session = Depends(get_db),
+                user: User = Depends(admin_required)):
     project = db.get(Project, project_id)
     if not project:
         raise HTTPException(404, "Проект не найден")
-    accessible(project, user)
-    return project
+
+    comment = ProjectComment(
+        project_id=project.id,
+        author_id=user.id,
+        text=data.text.strip()
+    )
+    db.add(comment)
+
+    db.add(ProjectHistory(
+        project_id=project.id,
+        author_id=user.id,
+        action="Администратор добавил комментарий"
+    ))
+
+    student = db.get(Student, project.student_id)
+
+    db.add(Notification(
+        user_id=project.mentor_id,
+        title=f'Комментарий к проекту "{project.title}" ({student.full_name})',
+        text=data.text.strip()
+    ))
+
+    db.commit()
+    db.refresh(comment)
+
+    return comment
 
 
 @router.patch("/{project_id}")
@@ -88,8 +113,33 @@ def update_project(project_id: int, data: ProjectUpdate, db: Session = Depends(g
 
     db.add(ProjectHistory(project_id=project.id, author_id=user.id,
                           action="Научный руководитель изменил проект; проект отправлен на проверку"))
+
+    # Уведомляем администраторов о повторной отправке проекта
+    if project.status == "На проверке":
+        admins = db.scalars(
+            select(User).where(User.role == "admin")
+        ).all()
+
+        for admin in admins:
+            db.add(Notification(
+                user_id=admin.id,
+                title=f'Проект "{project.title}" отправлен на проверку',
+                text=f'Научный руководитель отправил проект на повторную проверку'
+            ))
+
     db.commit()
     db.refresh(project)
+    return project
+
+
+@router.get("/{project_id}")
+def get_project(project_id: int, db: Session = Depends(get_db),
+                user: User = Depends(current_user)):
+    project = db.get(Project, project_id)
+    if not project:
+        raise HTTPException(404, "Проект не найден")
+
+    accessible(project, user)
     return project
 
 
@@ -112,10 +162,23 @@ def add_comment(project_id: int, data: CommentCreate, db: Session = Depends(get_
     project = db.get(Project, project_id)
     if not project:
         raise HTTPException(404, "Проект не найден")
+
+    student = db.get(Student, project.student_id)
+
     comment = ProjectComment(project_id=project.id, author_id=user.id, text=data.text.strip())
     db.add(comment)
-    db.add(ProjectHistory(project_id=project.id, author_id=user.id,
-                          action="Администратор добавил комментарий"))
+    db.add(ProjectHistory(
+   	 project_id=project.id,
+    	author_id=user.id,
+    	action="Администратор добавил комментарий"
+    ))
+
+    db.add(Notification(
+    	user_id=project.mentor_id,
+    	title=f'Комментарий к проекту "{project.title}" ({student.full_name})',
+    	text=data.text.strip()
+    ))
+
     db.commit()
     db.refresh(comment)
     return comment

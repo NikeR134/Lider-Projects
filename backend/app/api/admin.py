@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.db import get_db
 from app.models import (
+    Notification,
     Project, ProjectHistory, User, Student, Branch, Direction,
     SchoolClass, AcademicYear
 )
@@ -63,6 +64,13 @@ def return_for_fix(project_id: int, db: Session = Depends(get_db),
     project.status = "Требуют правок"
     db.add(ProjectHistory(project_id=project.id, author_id=user.id,
                           action="Администратор вернул проект на исправление"))
+
+    db.add(Notification(
+        user_id=project.mentor_id,
+        title=f'Проект "{project.title}" возвращён на исправление',
+        text="Администратор отправил проект на доработку"
+    ))
+
     db.commit()
     db.refresh(project)
     return project

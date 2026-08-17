@@ -45,7 +45,7 @@
 <a href="admin.html">▣ &nbsp; Проверка проектов</a>
 <a href="management.html">👥 &nbsp; Управление</a>
 <a href="settings.html">⚙ &nbsp; Настройки проектов</a>
-<a href="notifications.html">🔔 &nbsp; Уведомления</a>
+<a href="notifications.html">🔔 &nbsp; Уведомления <span id="notifyBadge"></span> <span id="notifyBadge" class="notify-badge"></span></a>
 </div><div class="role"><small>Текущая роль</small><b id="roleName">Администратор</b><div class="logout-wrap"><a href="#" onclick="logout();return false">⇥ &nbsp; Выйти</a></div></div></aside><main class="main"><div class="top"><div><h1>Панель администратора</h1><div class="sub">Проверка и контроль проектной деятельности</div></div><button class="btn primary" onclick="exportExcel()">↓ Выгрузить Excel</button></div>
 <div class="card" style="padding:18px;margin-bottom:14px"><div id="metrics" style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px"></div></div>
 <div class="card" style="padding:14px"><h3>Проверка проектов</h3><div class="card" style="padding:14px"><select id="branch" class="select"></select><select id="stage" class="select"><option value="1">Защита идеи</option><option value="2">Предзащита проекта</option><option value="3">Защита проекта</option></select><button class="btn primary" onclick="loadQ()">Показать</button></div></div><div class="card" id="list" style="margin-top:14px"></div></main></div><script src="app.js"></script><script>

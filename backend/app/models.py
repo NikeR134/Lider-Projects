@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, date
 from sqlalchemy import String, Text, Boolean, DateTime, ForeignKey, Integer, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -122,3 +122,70 @@ class Notification(Base):
     text: Mapped[str] = mapped_column(Text)
     read: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+
+class StudentPersonalData(Base):
+    __tablename__ = "student_personal_data"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+
+    student_id: Mapped[int] = mapped_column(
+        ForeignKey("students.id", ondelete="CASCADE"),
+        unique=True,
+        index=True
+    )
+
+    birth_date: Mapped[date | None]
+
+    snils: Mapped[str | None] = mapped_column(String(20))
+
+    document_type: Mapped[str | None] = mapped_column(String(50))
+    document_series: Mapped[str | None] = mapped_column(String(20))
+    document_number: Mapped[str | None] = mapped_column(String(50))
+    document_issued_by: Mapped[str | None] = mapped_column(Text)
+    document_issue_date: Mapped[date | None]
+
+    parent_full_name: Mapped[str | None] = mapped_column(String(200))
+    parent_relation: Mapped[str | None] = mapped_column(String(50))
+    parent_phone: Mapped[str | None] = mapped_column(String(30))
+    parent_email: Mapped[str | None] = mapped_column(String(150))
+
+
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime,
+        default=datetime.utcnow
+    )
+
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime,
+        default=datetime.utcnow,
+        onupdate=datetime.utcnow
+    )
+
+
+class StudentDocument(Base):
+    __tablename__ = "student_documents"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+
+    student_id: Mapped[int] = mapped_column(
+        ForeignKey("students.id", ondelete="CASCADE"),
+        index=True
+    )
+
+    original_name: Mapped[str] = mapped_column(String(300))
+    stored_name: Mapped[str] = mapped_column(String(300), unique=True)
+
+    mime_type: Mapped[str | None] = mapped_column(String(150))
+    size: Mapped[int] = mapped_column(Integer, default=0)
+
+    uploaded_at: Mapped[datetime] = mapped_column(
+        DateTime,
+        default=datetime.utcnow
+    )
+
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime,
+        default=datetime.utcnow,
+        onupdate=datetime.utcnow
+    )
